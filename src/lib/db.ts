@@ -86,3 +86,55 @@ export async function rpcGetSubfolderMedia(params: {
     fallbackUrl?: string;
   };
 }
+
+/**
+ * Downloads a photo/video directly through the Supabase Edge Function proxy
+ * so visitors stay 100% inside the web app without being redirected to Google Drive.
+ */
+export async function downloadSubfolderMediaDirect(params: {
+  albumId: string;
+  subfolderId: string;
+  fileId: string;
+  fileName: string;
+  password?: string;
+  adminToken?: string | null;
+}): Promise<void> {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  const res = await fetch(`${supabaseUrl}/functions/v1/download-media`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: supabaseKey,
+    },
+    body: JSON.stringify({
+      albumId: params.albumId,
+      subfolderId: params.subfolderId,
+      fileId: params.fileId,
+      password: params.password ?? '',
+      adminToken: params.adminToken ?? null,
+    }),
+  });
+
+  if (!res.ok) {
+    let errMsg = 'Gagal mengunduh file.';
+    try {
+      const json = await res.json();
+      if (json?.error) errMsg = json.error;
+    } catch {
+      // Ignore JSON parse errors
+    }
+    throw new Error(errMsg);
+  }
+
+  const blob = await res.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = params.fileName || 'gdgoc-unhas-photo.jpg';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+}

@@ -28,14 +28,13 @@ import {
   formatDateId,
   formatFileSize,
   getCategoryTheme,
-  getDriveDownloadUrl,
   getDriveFallbackUrl,
   getDriveHighResUrl,
   getDriveThumbUrl,
   getDriveVideoPreviewUrl,
   getGDriveFolderEmbedUrl,
 } from '../utils/gdrive';
-import { rpcGetSubfolderMedia } from '../lib/db';
+import { downloadSubfolderMediaDirect, rpcGetSubfolderMedia } from '../lib/db';
 import { useGallery } from '../context/GalleryContext';
 import { DriveImage } from './DriveImage';
 
@@ -82,11 +81,13 @@ export function AlbumDetailModal({
 
   // Subfolder password unlock state (verified server-side in PostgreSQL)
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
+  const [unlockedPasswords, setUnlockedPasswords] = useState<Record<string, string>>({});
   const [promptingId, setPromptingId] = useState<string | null>(null);
   const [passwordInput, setPasswordInput] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [verifyingPass, setVerifyingPass] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   // Subfolder media caches & pagination
   const [mediaCache, setMediaCache] = useState<Record<string, MediaItem[]>>({});
@@ -208,6 +209,7 @@ export function AlbumDetailModal({
       }
 
       setUnlockedIds((prev) => ({ ...prev, [item.id]: true }));
+      setUnlockedPasswords((prev) => ({ ...prev, [item.id]: passwordInput.trim() }));
       setMediaCache((prev) => ({ ...prev, [item.id]: res.items ?? [] }));
       if (res.fallbackUrl) {
         setFallbackUrlCache((prev) => ({ ...prev, [item.id]: res.fallbackUrl! }));
@@ -221,6 +223,27 @@ export function AlbumDetailModal({
       setPasswordError('Gagal memverifikasi password. Periksa koneksi Anda.');
     } finally {
       setVerifyingPass(false);
+    }
+  };
+
+  const handleDirectDownload = async (media: MediaItem) => {
+    if (!activeSubfolder || downloadingId) return;
+    setDownloadingId(media.id);
+    try {
+      await downloadSubfolderMediaDirect({
+        albumId: album.id,
+        subfolderId: activeSubfolder.id,
+        fileId: media.driveFileId,
+        fileName: media.name,
+        password: unlockedPasswords[activeSubfolder.id] ?? '',
+        adminToken,
+      });
+      onCopySuccess(`Mengunduh ${media.name}...`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal mengunduh file.';
+      onCopySuccess(msg);
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -742,16 +765,25 @@ export function AlbumDetailModal({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <a
-                href={getDriveDownloadUrl(activeLightboxItem.driveFileId)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-glow-green px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5"
+              <button
+                type="button"
+                disabled={downloadingId === activeLightboxItem.id}
+                onClick={() => void handleDirectDownload(activeLightboxItem)}
+                className="btn-glow-green px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-70"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Unduh Asli</span>
-                <span className="sm:hidden">Unduh</span>
-              </a>
+                {downloadingId === activeLightboxItem.id ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Mengunduh...</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Unduh Asli</span>
+                    <span className="sm:hidden">Unduh</span>
+                  </>
+                )}
+              </button>
               <button
                 onClick={() => onSelectLightbox(null)}
                 aria-label="Tutup Lightbox"
