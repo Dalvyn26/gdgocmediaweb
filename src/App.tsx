@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import { GalleryProvider, useGallery } from './context/GalleryContext';
 import { CreativeMediaApp } from './components/CreativeMediaApp';
 
@@ -48,6 +49,7 @@ export default function App() {
   return (
     <GalleryProvider>
       <AppShell />
+      <Analytics />
     </GalleryProvider>
   );
 }
