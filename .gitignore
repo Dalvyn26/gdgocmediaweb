@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+
+# Raw design source folder (app uses public/assets/)
+Asset/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
