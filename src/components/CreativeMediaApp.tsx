@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   Camera,
@@ -35,6 +35,14 @@ import { AdminLoginModal } from './AdminLoginModal';
 
 type ActiveView = 'galeri' | 'studio';
 
+interface GdgNavState {
+  gdgNav: 'home' | 'studio' | 'login' | 'editor' | 'album' | 'subfolder' | 'lightbox';
+  albumId?: string;
+  subfolderId?: string;
+  photoIndex?: number;
+  returnView?: ActiveView;
+}
+
 export function CreativeMediaApp() {
   const {
     albums,
@@ -53,11 +61,232 @@ export function CreativeMediaApp() {
   const [categoryFilter, setCategoryFilter] = useState<'Semua' | EventCategory>('Semua');
 
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
+  const [activeSubfolderId, setActiveSubfolderId] = useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [editingAlbum, setEditingAlbum] = useState<EventAlbum | null>(null);
   const [showEditor, setShowEditor] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Sync browser history so pressing the phone Back button navigates inside the app instead of exiting
+  useEffect(() => {
+    const current = window.history.state as GdgNavState | null;
+    if (!current || !current.gdgNav) {
+      window.history.replaceState({ gdgNav: 'home' } satisfies GdgNavState, '');
+    }
+
+    const handlePopState = (e: PopStateEvent) => {
+      const st = (e.state as GdgNavState | null) ?? { gdgNav: 'home' };
+
+      if (st.gdgNav === 'lightbox' && st.albumId && st.subfolderId) {
+        setShowLoginModal(false);
+        setShowEditor(false);
+        if (st.returnView) setView(st.returnView);
+        setSelectedAlbumId(st.albumId);
+        setActiveSubfolderId(st.subfolderId);
+        setLightboxIndex(typeof st.photoIndex === 'number' ? st.photoIndex : 0);
+        return;
+      }
+
+      if (st.gdgNav === 'subfolder' && st.albumId && st.subfolderId) {
+        setShowLoginModal(false);
+        setShowEditor(false);
+        if (st.returnView) setView(st.returnView);
+        setSelectedAlbumId(st.albumId);
+        setActiveSubfolderId(st.subfolderId);
+        setLightboxIndex(null);
+        return;
+      }
+
+      if (st.gdgNav === 'album' && st.albumId) {
+        setShowLoginModal(false);
+        setShowEditor(false);
+        if (st.returnView) setView(st.returnView);
+        setSelectedAlbumId(st.albumId);
+        setActiveSubfolderId(null);
+        setLightboxIndex(null);
+        return;
+      }
+
+      if (st.gdgNav === 'studio') {
+        setSelectedAlbumId(null);
+        setActiveSubfolderId(null);
+        setLightboxIndex(null);
+        setShowEditor(false);
+        setShowLoginModal(false);
+        setView('studio');
+        return;
+      }
+
+      if (st.gdgNav === 'login') {
+        setSelectedAlbumId(null);
+        setActiveSubfolderId(null);
+        setLightboxIndex(null);
+        setShowEditor(false);
+        setShowLoginModal(true);
+        return;
+      }
+
+      if (st.gdgNav === 'editor') {
+        setSelectedAlbumId(null);
+        setActiveSubfolderId(null);
+        setLightboxIndex(null);
+        setShowLoginModal(false);
+        setShowEditor(true);
+        return;
+      }
+
+      // Default: Home (Galeri Publik)
+      setSelectedAlbumId(null);
+      setActiveSubfolderId(null);
+      setLightboxIndex(null);
+      setShowEditor(false);
+      setShowLoginModal(false);
+      setView('galeri');
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const openAlbum = useCallback(
+    (albumId: string) => {
+      setSelectedAlbumId(albumId);
+      setActiveSubfolderId(null);
+      setLightboxIndex(null);
+      window.history.pushState(
+        { gdgNav: 'album', albumId, returnView: view } satisfies GdgNavState,
+        ''
+      );
+    },
+    [view]
+  );
+
+  const handleSelectSubfolder = useCallback(
+    (subfolderId: string | null, replace = false) => {
+      if (subfolderId === null) {
+        const st = window.history.state as GdgNavState | null;
+        if (st?.gdgNav === 'subfolder') {
+          window.history.back();
+        } else if (st?.gdgNav === 'lightbox') {
+          window.history.go(-2);
+        } else {
+          setActiveSubfolderId(null);
+          setLightboxIndex(null);
+        }
+        return;
+      }
+
+      if (!selectedAlbumId) return;
+      setActiveSubfolderId(subfolderId);
+      setLightboxIndex(null);
+      const nextState: GdgNavState = {
+        gdgNav: 'subfolder',
+        albumId: selectedAlbumId,
+        subfolderId,
+        returnView: view,
+      };
+      if (replace) {
+        window.history.replaceState(nextState, '');
+      } else {
+        window.history.pushState(nextState, '');
+      }
+    },
+    [selectedAlbumId, view]
+  );
+
+  const handleSelectLightbox = useCallback(
+    (index: number | null, replace = false) => {
+      if (index === null) {
+        const st = window.history.state as GdgNavState | null;
+        if (st?.gdgNav === 'lightbox') {
+          window.history.back();
+        } else {
+          setLightboxIndex(null);
+        }
+        return;
+      }
+
+      if (!selectedAlbumId || !activeSubfolderId) return;
+      setLightboxIndex(index);
+      const nextState: GdgNavState = {
+        gdgNav: 'lightbox',
+        albumId: selectedAlbumId,
+        subfolderId: activeSubfolderId,
+        photoIndex: index,
+        returnView: view,
+      };
+      if (replace) {
+        window.history.replaceState(nextState, '');
+      } else {
+        window.history.pushState(nextState, '');
+      }
+    },
+    [selectedAlbumId, activeSubfolderId, view]
+  );
+
+  const handleCloseAlbum = useCallback(() => {
+    const st = window.history.state as GdgNavState | null;
+    if (st?.gdgNav === 'lightbox') {
+      window.history.go(-3);
+    } else if (st?.gdgNav === 'subfolder') {
+      window.history.go(-2);
+    } else if (st?.gdgNav === 'album') {
+      window.history.back();
+    } else {
+      setSelectedAlbumId(null);
+      setActiveSubfolderId(null);
+      setLightboxIndex(null);
+    }
+  }, []);
+
+  const navigateView = useCallback((nextView: ActiveView) => {
+    setView(nextView);
+    const st = window.history.state as GdgNavState | null;
+    if (nextView === 'studio' && st?.gdgNav !== 'studio') {
+      window.history.pushState({ gdgNav: 'studio' } satisfies GdgNavState, '');
+    } else if (nextView === 'galeri') {
+      if (st?.gdgNav === 'studio') {
+        window.history.back();
+      } else {
+        window.history.replaceState({ gdgNav: 'home' } satisfies GdgNavState, '');
+      }
+    }
+  }, []);
+
+  const openLoginModal = useCallback(() => {
+    setShowLoginModal(true);
+    window.history.pushState({ gdgNav: 'login' } satisfies GdgNavState, '');
+  }, []);
+
+  const closeLoginModal = useCallback(() => {
+    const st = window.history.state as GdgNavState | null;
+    if (st?.gdgNav === 'login') {
+      window.history.back();
+    } else {
+      setShowLoginModal(false);
+    }
+  }, []);
+
+  const openEditorModal = useCallback((albumToEdit: EventAlbum | null) => {
+    setEditingAlbum(albumToEdit);
+    setShowEditor(true);
+    window.history.pushState(
+      { gdgNav: 'editor', albumId: albumToEdit?.id } satisfies GdgNavState,
+      ''
+    );
+  }, []);
+
+  const closeEditorModal = useCallback(() => {
+    const st = window.history.state as GdgNavState | null;
+    if (st?.gdgNav === 'editor') {
+      window.history.back();
+    } else {
+      setShowEditor(false);
+      setEditingAlbum(null);
+    }
+  }, []);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -118,7 +347,7 @@ export function CreativeMediaApp() {
       <header className="sticky top-0 z-30 bg-[#FFFDF7]/92 backdrop-blur-xl border-b border-black/8 px-4 sm:px-6 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <button
-            onClick={() => setView('galeri')}
+            onClick={() => navigateView('galeri')}
             className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
           >
             <img
@@ -160,7 +389,7 @@ export function CreativeMediaApp() {
               <>
                 <div className="hidden sm:flex items-center bg-black/5 p-1 rounded-full">
                   <button
-                    onClick={() => setView('galeri')}
+                    onClick={() => navigateView('galeri')}
                     className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
                       view === 'galeri' ? 'bg-white text-[#000000] shadow-xs' : 'text-[#747474]'
                     }`}
@@ -168,7 +397,7 @@ export function CreativeMediaApp() {
                     Galeri Publik
                   </button>
                   <button
-                    onClick={() => setView('studio')}
+                    onClick={() => navigateView('studio')}
                     className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
                       view === 'studio' ? 'bg-[#0061FF] text-white shadow-xs' : 'text-[#747474]'
                     }`}
@@ -178,10 +407,7 @@ export function CreativeMediaApp() {
                 </div>
 
                 <button
-                  onClick={() => {
-                    setEditingAlbum(null);
-                    setShowEditor(true);
-                  }}
+                  onClick={() => openEditorModal(null)}
                   className="btn-glow-blue rounded-full px-3.5 sm:px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -192,7 +418,7 @@ export function CreativeMediaApp() {
                 <button
                   onClick={() => {
                     void logoutAdmin();
-                    setView('galeri');
+                    navigateView('galeri');
                     showToast('Keluar dari mode Creative Media.');
                   }}
                   title="Keluar Creative Media"
@@ -203,7 +429,7 @@ export function CreativeMediaApp() {
               </>
             ) : (
               <button
-                onClick={() => setShowLoginModal(true)}
+                onClick={openLoginModal}
                 className="btn-glow-blue rounded-full px-3.5 sm:px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -295,7 +521,7 @@ export function CreativeMediaApp() {
             {featuredAlbum && !search && categoryFilter === 'Semua' && (
               <section className="gdg-card-cream rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
                 <div
-                  onClick={() => setSelectedAlbumId(featuredAlbum.id)}
+                  onClick={() => openAlbum(featuredAlbum.id)}
                   className="lg:col-span-6 relative h-56 sm:h-72 lg:h-auto min-h-60 overflow-hidden cursor-pointer group"
                 >
                   <DriveImage
@@ -335,7 +561,7 @@ export function CreativeMediaApp() {
                     </div>
 
                     <h2
-                      onClick={() => setSelectedAlbumId(featuredAlbum.id)}
+                      onClick={() => openAlbum(featuredAlbum.id)}
                       className="text-xl sm:text-2xl font-extrabold text-[#000000] hover:text-[#0061FF] transition cursor-pointer leading-snug"
                     >
                       {featuredAlbum.title}
@@ -353,7 +579,7 @@ export function CreativeMediaApp() {
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <button
-                      onClick={() => setSelectedAlbumId(featuredAlbum.id)}
+                      onClick={() => openAlbum(featuredAlbum.id)}
                       className="btn-glow-blue rounded-full px-5 py-2.5 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <FolderOpen className="w-3.5 h-3.5" />
@@ -440,7 +666,7 @@ export function CreativeMediaApp() {
                       >
                         {/* Cover Photo */}
                         <div
-                          onClick={() => setSelectedAlbumId(album.id)}
+                          onClick={() => openAlbum(album.id)}
                           className="relative h-48 sm:h-52 w-full overflow-hidden bg-[#FFF4D5]/60 cursor-pointer"
                         >
                           <DriveImage
@@ -502,7 +728,7 @@ export function CreativeMediaApp() {
                         <div className="p-4 flex-1 flex flex-col justify-between gap-3 bg-white">
                           <div className="space-y-1.5">
                             <h3
-                              onClick={() => setSelectedAlbumId(album.id)}
+                              onClick={() => openAlbum(album.id)}
                               className="text-sm sm:text-base font-extrabold text-[#000000] group-hover:text-[#0061FF] transition cursor-pointer line-clamp-2 leading-snug"
                             >
                               {album.title}
@@ -519,7 +745,7 @@ export function CreativeMediaApp() {
                           {/* Card Action — Always opens Subfolder Picker first */}
                           <div className="pt-2.5 border-t border-black/6">
                             <button
-                              onClick={() => setSelectedAlbumId(album.id)}
+                              onClick={() => openAlbum(album.id)}
                               className="btn-glow-blue w-full py-2.5 px-4 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                             >
                               <FolderOpen className="w-3.5 h-3.5" />
@@ -562,10 +788,7 @@ export function CreativeMediaApp() {
                 </p>
               </div>
               <button
-                onClick={() => {
-                  setEditingAlbum(null);
-                  setShowEditor(true);
-                }}
+                onClick={() => openEditorModal(null)}
                 className="btn-glow-blue relative z-10 rounded-full px-5 py-3 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
@@ -626,7 +849,7 @@ export function CreativeMediaApp() {
                     >
                       <div className="flex items-start gap-3.5 min-w-0">
                         <div
-                          onClick={() => setSelectedAlbumId(album.id)}
+                          onClick={() => openAlbum(album.id)}
                           className="w-24 sm:w-28 aspect-[16/10] rounded-xl overflow-hidden bg-[#FFF4D5] shrink-0 cursor-pointer border border-black/8"
                         >
                           <DriveImage
@@ -719,10 +942,7 @@ export function CreativeMediaApp() {
                         </button>
 
                         <button
-                          onClick={() => {
-                            setEditingAlbum(album);
-                            setShowEditor(true);
-                          }}
+                          onClick={() => openEditorModal(album)}
                           className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#EBF2FF] text-[#0061FF] hover:bg-[#4385F3]/20 inline-flex items-center gap-1 cursor-pointer transition"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
@@ -764,7 +984,7 @@ export function CreativeMediaApp() {
         <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-xl border-t border-black/8 px-4 pt-2 pb-safe">
           <div className="grid grid-cols-3 gap-2">
             <button
-              onClick={() => setView('galeri')}
+              onClick={() => navigateView('galeri')}
               className={`flex flex-col items-center py-1.5 rounded-2xl cursor-pointer ${
                 view === 'galeri' ? 'bg-[#EBF2FF] text-[#0061FF]' : 'text-[#747474]'
               }`}
@@ -773,17 +993,14 @@ export function CreativeMediaApp() {
               <span className="text-[10px] font-bold mt-1">Galeri</span>
             </button>
             <button
-              onClick={() => {
-                setEditingAlbum(null);
-                setShowEditor(true);
-              }}
+              onClick={() => openEditorModal(null)}
               className="flex flex-col items-center py-1.5 rounded-2xl bg-[#0061FF] text-white cursor-pointer"
             >
               <Plus className="w-5 h-5" />
               <span className="text-[10px] font-bold mt-1">Tambah Link</span>
             </button>
             <button
-              onClick={() => setView('studio')}
+              onClick={() => navigateView('studio')}
               className={`flex flex-col items-center py-1.5 rounded-2xl cursor-pointer ${
                 view === 'studio' ? 'bg-[#EBF2FF] text-[#0061FF]' : 'text-[#747474]'
               }`}
@@ -810,11 +1027,22 @@ export function CreativeMediaApp() {
         <AlbumDetailModal
           album={selectedAlbum}
           isAdmin={Boolean(currentAdmin)}
-          onClose={() => setSelectedAlbumId(null)}
+          activeSubfolderId={activeSubfolderId}
+          lightboxIndex={lightboxIndex}
+          onSelectSubfolder={handleSelectSubfolder}
+          onSelectLightbox={handleSelectLightbox}
+          onClose={handleCloseAlbum}
           onEdit={() => {
-            setEditingAlbum(selectedAlbum);
+            const target = selectedAlbum;
             setSelectedAlbumId(null);
+            setActiveSubfolderId(null);
+            setLightboxIndex(null);
+            setEditingAlbum(target);
             setShowEditor(true);
+            window.history.replaceState(
+              { gdgNav: 'editor', albumId: target.id } satisfies GdgNavState,
+              ''
+            );
           }}
           onCopySuccess={showToast}
         />
@@ -823,19 +1051,18 @@ export function CreativeMediaApp() {
       {showEditor && (
         <AlbumEditorModal
           existing={editingAlbum}
-          onClose={() => {
-            setShowEditor(false);
-            setEditingAlbum(null);
-          }}
+          onClose={closeEditorModal}
           onSaved={showToast}
         />
       )}
 
       {showLoginModal && (
         <AdminLoginModal
-          onClose={() => setShowLoginModal(false)}
+          onClose={closeLoginModal}
           onSuccess={() => {
+            setShowLoginModal(false);
             setView('studio');
+            window.history.replaceState({ gdgNav: 'studio' } satisfies GdgNavState, '');
             showToast('Masuk ke Studio Creative Media!');
           }}
         />

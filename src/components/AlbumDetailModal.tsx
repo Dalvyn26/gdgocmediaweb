@@ -42,6 +42,10 @@ import { DriveImage } from './DriveImage';
 interface AlbumDetailModalProps {
   album: EventAlbum;
   isAdmin: boolean;
+  activeSubfolderId: string | null;
+  lightboxIndex: number | null;
+  onSelectSubfolder: (subfolderId: string | null, replace?: boolean) => void;
+  onSelectLightbox: (index: number | null, replace?: boolean) => void;
   onClose: () => void;
   onEdit?: () => void;
   onCopySuccess: (msg: string) => void;
@@ -65,6 +69,10 @@ function getLinkBadge(type: DriveLinkType) {
 export function AlbumDetailModal({
   album,
   isAdmin,
+  activeSubfolderId,
+  lightboxIndex,
+  onSelectSubfolder,
+  onSelectLightbox,
   onClose,
   onEdit,
   onCopySuccess,
@@ -80,16 +88,12 @@ export function AlbumDetailModal({
   const [passwordError, setPasswordError] = useState('');
   const [verifyingPass, setVerifyingPass] = useState(false);
 
-  // Active subfolder being browsed IN-WEB
-  const [activeSubfolderId, setActiveSubfolderId] = useState<string | null>(null);
+  // Subfolder media caches & pagination
   const [mediaCache, setMediaCache] = useState<Record<string, MediaItem[]>>({});
   const [fallbackUrlCache, setFallbackUrlCache] = useState<Record<string, string>>({});
   const [loadingSubfolder, setLoadingSubfolder] = useState(false);
   const [fileSearch, setFileSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-
-  // Native Fullscreen Lightbox (works for BOTH photos & inline video player!)
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const isSubfolderLocked = (item: GDriveLinkItem) =>
     Boolean(item.isLocked || (item.password && item.password.trim().length > 0));
@@ -158,24 +162,21 @@ export function AlbumDetailModal({
   useEffect(() => {
     if (lightboxIndex === null || activeItems.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxIndex(null);
+      if (e.key === 'Escape') onSelectLightbox(null);
       else if (e.key === 'ArrowRight') {
-        setLightboxIndex((i) => (i === null ? 0 : (i + 1) % activeItems.length));
+        onSelectLightbox((lightboxIndex + 1) % activeItems.length, true);
       } else if (e.key === 'ArrowLeft') {
-        setLightboxIndex((i) =>
-          i === null ? 0 : (i - 1 + activeItems.length) % activeItems.length
-        );
+        onSelectLightbox((lightboxIndex - 1 + activeItems.length) % activeItems.length, true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIndex, activeItems.length]);
+  }, [lightboxIndex, activeItems.length, onSelectLightbox]);
 
-  const openSubfolderGallery = (item: GDriveLinkItem) => {
-    setActiveSubfolderId(item.id);
+  const openSubfolderGallery = (item: GDriveLinkItem, replace = false) => {
+    onSelectSubfolder(item.id, replace);
     setFileSearch('');
     setVisibleCount(PAGE_SIZE);
-    setLightboxIndex(null);
   };
 
   const handleSubfolderClick = (item: GDriveLinkItem) => {
@@ -235,10 +236,7 @@ export function AlbumDetailModal({
           <div className="flex items-center gap-2 min-w-0">
             {activeSubfolder ? (
               <button
-                onClick={() => {
-                  setActiveSubfolderId(null);
-                  setLightboxIndex(null);
-                }}
+                onClick={() => onSelectSubfolder(null)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-black/5 hover:bg-black/10 text-[#000000] cursor-pointer transition shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -559,12 +557,12 @@ export function AlbumDetailModal({
                       key={lnk.id}
                       onClick={() => {
                         if (locked) {
-                          setActiveSubfolderId(null);
+                          onSelectSubfolder(null);
                           setPromptingId(lnk.id);
                           setPasswordInput('');
                           setPasswordError('');
-                        } else {
-                          openSubfolderGallery(lnk);
+                        } else if (!active) {
+                          openSubfolderGallery(lnk, true);
                         }
                       }}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${
@@ -656,7 +654,7 @@ export function AlbumDetailModal({
                       return (
                         <button
                           key={media.id}
-                          onClick={() => setLightboxIndex(idx)}
+                          onClick={() => onSelectLightbox(idx)}
                           className="group relative aspect-square rounded-2xl overflow-hidden bg-black/5 border border-black/8 cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-[#0061FF]"
                         >
                           <img
@@ -724,7 +722,7 @@ export function AlbumDetailModal({
       {lightboxIndex !== null && activeLightboxItem && (
         <div
           className="fixed inset-0 z-[60] bg-black/94 backdrop-blur-md flex flex-col items-center justify-between p-3 sm:p-5"
-          onClick={() => setLightboxIndex(null)}
+          onClick={() => onSelectLightbox(null)}
         >
           {/* Lightbox Top Bar */}
           <div
@@ -755,7 +753,7 @@ export function AlbumDetailModal({
                 <span className="sm:hidden">Unduh</span>
               </a>
               <button
-                onClick={() => setLightboxIndex(null)}
+                onClick={() => onSelectLightbox(null)}
                 aria-label="Tutup Lightbox"
                 className="p-2 rounded-full bg-white/15 hover:bg-white/25 cursor-pointer"
               >
@@ -772,8 +770,9 @@ export function AlbumDetailModal({
             {activeItems.length > 1 && (
               <button
                 onClick={() =>
-                  setLightboxIndex((i) =>
-                    i === null ? 0 : (i - 1 + activeItems.length) % activeItems.length
+                  onSelectLightbox(
+                    (lightboxIndex - 1 + activeItems.length) % activeItems.length,
+                    true
                   )
                 }
                 aria-label="Sebelumnya"
@@ -813,7 +812,7 @@ export function AlbumDetailModal({
             {activeItems.length > 1 && (
               <button
                 onClick={() =>
-                  setLightboxIndex((i) => (i === null ? 0 : (i + 1) % activeItems.length))
+                  onSelectLightbox((lightboxIndex + 1) % activeItems.length, true)
                 }
                 aria-label="Berikutnya"
                 className="absolute right-1 sm:right-2 z-10 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-black/85 text-white border border-white/15 cursor-pointer"
