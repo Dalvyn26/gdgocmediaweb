@@ -3,7 +3,6 @@ import {
   Calendar,
   Camera,
   CheckCircle2,
-  Clock,
   Database,
   Edit3,
   Eye,
@@ -14,7 +13,6 @@ import {
   Lock,
   LogOut,
   MapPin,
-  Megaphone,
   Pin,
   Plus,
   RefreshCw,
@@ -22,7 +20,6 @@ import {
   Search,
   Sparkles,
   Trash2,
-  X,
 } from 'lucide-react';
 import { useGallery } from '../context/GalleryContext';
 import type { EventAlbum, EventCategory } from '../types';
@@ -71,7 +68,6 @@ export function CreativeMediaApp() {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [showAnnouncement, setShowAnnouncement] = useState(true);
 
   // Sync browser history so pressing the phone Back button navigates inside the app instead of exiting
   useEffect(() => {
@@ -461,66 +457,6 @@ export function CreativeMediaApp() {
         {/* ================================================================= */}
         {view === 'galeri' && (
           <>
-            {/* Announcement Banner: 3rd Study Jam Documentation On Going */}
-            {showAnnouncement && (
-              <section
-                aria-label="Pengumuman Dokumentasi 3rd Study Jam"
-                className="relative overflow-hidden rounded-3xl border border-[#FF9A0D]/35 bg-gradient-to-r from-[#FFF4D5] via-[#FFFDF7] to-[#EBF2FF] p-4 sm:p-5 shadow-sm"
-              >
-                <img
-                  src="/assets/star-yellow.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none select-none absolute -right-2 -bottom-2 w-14 sm:w-16 opacity-35"
-                />
-
-                <div className="relative z-10 flex items-start gap-3 sm:gap-4 pr-7">
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-[#FBBC05] to-[#FF9A0D] text-white flex items-center justify-center shadow-md shadow-[#FF9A0D]/30 shrink-0">
-                    <Megaphone className="w-5 h-5" />
-                  </div>
-
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-[#FF9A0D]/15 text-[#B45309] border border-[#FF9A0D]/30">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF9A0D] opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF9A0D]" />
-                        </span>
-                        ON GOING • TAHAP EDIT
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0061FF]">
-                        <Clock className="w-3 h-3" />
-                        17 Desember 2026
-                      </span>
-                    </div>
-
-                    <h2 className="text-sm sm:text-base font-extrabold text-[#000000] leading-snug">
-                      Pengumuman: Dokumentasi 3rd Study Jam Sedang Dalam Tahap Editing
-                    </h2>
-
-                    <p className="text-xs sm:text-[13px] text-[#525252] leading-relaxed">
-                      Dokumentasi foto &amp; video{' '}
-                      <strong className="text-[#000000]">
-                        3rd Study Jam GDGoC Universitas Hasanuddin
-                      </strong>{' '}
-                      hari ini masih <strong className="text-[#B45309]">on going</strong> dan sedang
-                      dalam tahap kurasi &amp; editing oleh tim Creative Media. Pantau terus halaman
-                      ini — album lengkap akan segera diunggah!
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowAnnouncement(false)}
-                  aria-label="Tutup pengumuman"
-                  className="absolute top-3 right-3 p-1.5 rounded-full text-[#747474] hover:text-[#000000] hover:bg-black/6 transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </section>
-            )}
-
             {/* Hero Section */}
             <section className="gdg-card rounded-3xl p-5 sm:p-8 relative overflow-hidden">
               <img
