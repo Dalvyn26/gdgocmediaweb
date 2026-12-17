@@ -375,19 +375,21 @@ export function CreativeMediaApp() {
           </button>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Live Supabase Status */}
-            <button
-              onClick={() => void refreshGallery()}
-              title="Sinkronkan ulang dari Supabase"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#E7F8EF] text-[#00914A] border border-[#109D58]/25 hover:bg-[#109D58]/15 transition cursor-pointer"
-            >
-              {isSyncing ? (
-                <RefreshCw className="w-3 h-3 animate-spin" />
-              ) : (
-                <Database className="w-3 h-3" />
-              )}
-              {isSyncing ? 'Sync...' : 'Supabase Live'}
-            </button>
+            {/* Live Supabase Status — only shown in Admin Studio page */}
+            {currentAdmin && view === 'studio' && (
+              <button
+                onClick={() => void refreshGallery()}
+                title="Sinkronkan ulang dari Supabase"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#E7F8EF] text-[#00914A] border border-[#109D58]/25 hover:bg-[#109D58]/15 transition cursor-pointer"
+              >
+                {isSyncing ? (
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Database className="w-3 h-3" />
+                )}
+                {isSyncing ? 'Sync...' : 'Supabase Live'}
+              </button>
+            )}
 
             {currentAdmin ? (
               <>
