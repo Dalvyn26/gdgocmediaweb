@@ -40,60 +40,85 @@
 }
 
 /* Signature glossy glow pill buttons modeled on Asset/Palette.png */
+.btn-glow-blue,
+.btn-glow-red,
+.btn-glow-green,
+.btn-glow-yellow {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.btn-glow-blue::after,
+.btn-glow-red::after,
+.btn-glow-green::after,
+.btn-glow-yellow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+  transform: translateX(-125%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-glow-blue:hover::after,
+.btn-glow-red:hover::after,
+.btn-glow-green:hover::after,
+.btn-glow-yellow:hover::after {
+  transform: translateX(125%);
+}
+
 .btn-glow-blue {
   background: linear-gradient(180deg, #4385F3 0%, #0061FF 100%);
   color: #FFFFFF;
   box-shadow: 0 8px 22px -4px rgba(0, 97, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
-  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
 .btn-glow-blue:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px -4px rgba(0, 97, 255, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -4px rgba(0, 97, 255, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 .btn-glow-blue:active {
-  transform: translateY(0) scale(0.985);
+  transform: translateY(0) scale(0.97);
 }
 
 .btn-glow-red {
   background: linear-gradient(180deg, #EA4335 0%, #C43225 100%);
   color: #FFFFFF;
   box-shadow: 0 8px 22px -4px rgba(234, 67, 53, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .btn-glow-red:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px -4px rgba(234, 67, 53, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -4px rgba(234, 67, 53, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.5);
 }
 .btn-glow-red:active {
-  transform: translateY(0) scale(0.985);
+  transform: translateY(0) scale(0.97);
 }
 
 .btn-glow-green {
   background: linear-gradient(180deg, #109D58 0%, #00914A 100%);
   color: #FFFFFF;
   box-shadow: 0 8px 22px -4px rgba(16, 157, 88, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .btn-glow-green:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px -4px rgba(16, 157, 88, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -4px rgba(16, 157, 88, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.5);
 }
 .btn-glow-green:active {
-  transform: translateY(0) scale(0.985);
+  transform: translateY(0) scale(0.97);
 }
 
 .btn-glow-yellow {
   background: linear-gradient(180deg, #FBBC05 0%, #FF9A0D 100%);
   color: #FFFFFF;
   box-shadow: 0 8px 22px -4px rgba(255, 154, 13, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .btn-glow-yellow:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px -4px rgba(255, 154, 13, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -4px rgba(255, 154, 13, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 .btn-glow-yellow:active {
-  transform: translateY(0) scale(0.985);
+  transform: translateY(0) scale(0.97);
 }
 
 /* Soft elevated light cards */
@@ -105,18 +130,183 @@
 }
 
 .gdg-card-cream {
-  background: linear-gradient(135deg, #FFF8E3 0%, #FFF4D5 100%);
-  border: 1px solid rgba(255, 154, 13, 0.22);
-  box-shadow: 0 8px 28px -12px rgba(255, 154, 13, 0.18);
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFF4D5 100%);
+  border: 1px solid rgba(255, 154, 13, 0.24);
+  box-shadow: 0 10px 30px -12px rgba(255, 154, 13, 0.22);
 }
 
-/* Float subtle animation for decorative 3D assets */
+/* Subtle decorative dot pattern for Hero showcase */
+.hero-dot-pattern {
+  background-image: radial-gradient(rgba(0, 97, 255, 0.14) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+}
+
+/* Google 4-color animated gradient bar & shimmer text */
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gdg-rainbow-bar {
+  background: linear-gradient(90deg, #0061FF, #4385F3, #109D58, #FBBC05, #EA4335, #0061FF);
+  background-size: 240% 100%;
+  animation: gradientFlow 7s ease infinite;
+}
+
+.gdg-text-shimmer {
+  background: linear-gradient(100deg, #0061FF 0%, #4385F3 38%, #00A2FF 52%, #0061FF 72%, #0047C4 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientFlow 5.5s ease-in-out infinite;
+}
+
+/* Float & playful motion keyframes for decorative 3D assets */
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-7px) rotate(3deg);
+    transform: translateY(-9px) rotate(4deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-5deg);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes twinklePop {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.16) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes blobDrift {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(14px, -10px) scale(1.06);
+  }
+  66% {
+    transform: translate(-10px, 10px) scale(0.96);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 240;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Entrance & transition animations */
+@keyframes fadeUpSpring {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes polaroidFloatA {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes polaroidFloatB {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(6px);
   }
 }
 
@@ -125,7 +315,143 @@
 }
 
 .animate-float-delayed {
-  animation: floatSlow 7.2s ease-in-out 1.4s infinite;
+  animation: floatReverse 7.2s ease-in-out 1.2s infinite;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4.6s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinklePop 4.2s ease-in-out infinite;
+}
+
+.animate-twinkle-delayed {
+  animation: twinklePop 5.2s ease-in-out 1.6s infinite;
+}
+
+.animate-blob-drift {
+  animation: blobDrift 11s ease-in-out infinite;
+}
+
+.animate-blob-drift-delayed {
+  animation: blobDrift 13s ease-in-out 2.5s infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 14s linear infinite;
+}
+
+.animate-draw-line {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: drawLine 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: fadeUpSpring 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.animate-pop-in {
+  opacity: 0;
+  animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.animate-backdrop-in {
+  animation: backdropIn 0.22s ease-out forwards;
+}
+
+.animate-modal-in {
+  animation: modalSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-toast-in {
+  animation: toastSlideDown 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-polaroid-a {
+  animation: polaroidFloatA 5.8s ease-in-out infinite;
+}
+
+.animate-polaroid-b {
+  animation: polaroidFloatB 6.6s ease-in-out 0.8s infinite;
+}
+
+/* Glossy hover sheen for album cover cards */
+.card-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.28) 48%,
+    rgba(255, 255, 255, 0.08) 54%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.group:hover .card-shine::after {
+  transform: translateX(130%);
+}
+
+/* Interactive polaroid card shadow & lift */
+.polaroid-frame {
+  background: #FFFFFF;
+  box-shadow:
+    0 16px 34px -12px rgba(15, 23, 42, 0.22),
+    0 4px 10px -2px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.polaroid-frame:hover {
+  box-shadow:
+    0 24px 44px -12px rgba(0, 97, 255, 0.28),
+    0 8px 18px -4px rgba(15, 23, 42, 0.12),
+    0 0 0 1.5px rgba(0, 97, 255, 0.22);
+}
+
+/* Respect user reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-float-gentle,
+  .animate-twinkle,
+  .animate-twinkle-delayed,
+  .animate-blob-drift,
+  .animate-blob-drift-delayed,
+  .animate-spin-slow,
+  .animate-polaroid-a,
+  .animate-polaroid-b,
+  .gdg-rainbow-bar,
+  .gdg-text-shimmer {
+    animation: none !important;
+  }
+  .animate-fade-up,
+  .animate-pop-in,
+  .animate-backdrop-in,
+  .animate-modal-in,
+  .animate-toast-in {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .animate-draw-line {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
 }
 
 /* Hide scrollbars cleanly for horizontal filter chips on mobile */

@@ -33,12 +33,12 @@ export function AdminLoginModal({ onClose, onSuccess }: AdminLoginModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 relative overflow-hidden">
+    <div className="animate-backdrop-in fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="animate-modal-in bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 relative overflow-hidden">
         <img
           src="/assets/star-yellow.png"
           alt=""
-          className="pointer-events-none select-none absolute -top-2 right-12 w-12 opacity-45"
+          className="pointer-events-none select-none absolute -top-2 right-12 w-12 opacity-60 animate-twinkle"
         />
 
         <div className="flex items-start justify-between gap-3">

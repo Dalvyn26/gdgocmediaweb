@@ -252,8 +252,8 @@ export function AlbumDetailModal({
     lightboxIndex !== null ? activeItems[lightboxIndex] ?? null : null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="bg-[#FFFDF7] w-full sm:max-w-5xl max-h-[95vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-black/8">
+    <div className="animate-backdrop-in fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="animate-modal-in bg-[#FFFDF7] w-full sm:max-w-5xl max-h-[95vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-black/8">
         {/* Sticky Top Bar */}
         <div className="bg-white px-4 sm:px-6 py-3.5 border-b border-black/8 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
@@ -407,7 +407,7 @@ export function AlbumDetailModal({
                   </div>
 
                   <div className="space-y-3">
-                    {album.gdriveLinks.map((item) => {
+                    {album.gdriveLinks.map((item, idx) => {
                       const badge = getLinkBadge(item.type);
                       const Icon = badge.icon;
                       const locked = isSubfolderLocked(item);
@@ -417,9 +417,10 @@ export function AlbumDetailModal({
                       return (
                         <div
                           key={item.id}
-                          className={`bg-white rounded-2xl p-4 border transition space-y-3 ${
+                          style={{ '--delay': `${Math.min(idx * 60, 260)}ms` } as React.CSSProperties}
+                          className={`animate-fade-up bg-white rounded-2xl p-4 border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md space-y-3 ${
                             locked && !unlocked
-                              ? 'border-[#FF9A0D]/40 bg-gradient-to-r from-white to-[#FFF4D5]/35'
+                              ? 'border-[#FF9A0D]/40 bg-gradient-to-r from-white to-[#FFF4D5]/35 hover:border-[#FF9A0D]/70'
                               : 'border-black/8 hover:border-[#4385F3]/50'
                           }`}
                         >
@@ -678,7 +679,7 @@ export function AlbumDetailModal({
                         <button
                           key={media.id}
                           onClick={() => onSelectLightbox(idx)}
-                          className="group relative aspect-square rounded-2xl overflow-hidden bg-black/5 border border-black/8 cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-[#0061FF]"
+                          className="card-shine group relative aspect-square rounded-2xl overflow-hidden bg-black/5 border border-black/8 cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-[#0061FF] hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
                         >
                           <img
                             src={getDriveThumbUrl(media.driveFileId, 520)}
@@ -691,7 +692,7 @@ export function AlbumDetailModal({
                                 img.src = getDriveFallbackUrl(media.driveFileId, 600);
                               }
                             }}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
                           />
 
                           {/* Video Play Overlay */}
@@ -744,7 +745,7 @@ export function AlbumDetailModal({
       {/* ================================================================= */}
       {lightboxIndex !== null && activeLightboxItem && (
         <div
-          className="fixed inset-0 z-[60] bg-black/94 backdrop-blur-md flex flex-col items-center justify-between p-3 sm:p-5"
+          className="animate-backdrop-in fixed inset-0 z-[60] bg-black/94 backdrop-blur-md flex flex-col items-center justify-between p-3 sm:p-5"
           onClick={() => onSelectLightbox(null)}
         >
           {/* Lightbox Top Bar */}
